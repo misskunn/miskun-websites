@@ -1,6 +1,6 @@
 window.MISKUN_CONFIG = {
-  PROJECT: "lamp",
-  API_BASE: "https://YOUR-SHARED-BACKEND.onrender.com",
+  PROJECT: "solar",
+  API_BASE: "https://miskun-websites.onrender.com",
   CURRENCY: "ETB",
-  DEMO_PRODUCTS: [{"id": "lamp-0", "name": "Arc Table Lamp", "category": "Table Lamps", "price": 4200, "emoji": "💡", "description": "A customer favourite from MISKUN LAMP."}, {"id": "lamp-1", "name": "Halo Floor Lamp", "category": "Floor Lamps", "price": 8900, "emoji": "🛋️", "description": "A customer favourite from MISKUN LAMP."}, {"id": "lamp-2", "name": "Luna Bedside Lamp", "category": "Bedside", "price": 3600, "emoji": "🌙", "description": "A customer favourite from MISKUN LAMP."}, {"id": "lamp-3", "name": "Studio Desk Light", "category": "Desk", "price": 2800, "emoji": "✨", "description": "A customer favourite from MISKUN LAMP."}]
+  DEMO_PRODUCTS: [{"id": "solar-0", "name": "Mercury", "category": "Planet", "price": 0, "emoji": "☿️", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}, {"id": "solar-1", "name": "Venus", "category": "Planet", "price": 0, "emoji": "♀️", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}, {"id": "solar-2", "name": "Earth", "category": "Planet", "price": 0, "emoji": "🌍", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}, {"id": "solar-3", "name": "Mars", "category": "Planet", "price": 0, "emoji": "🔴", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}, {"id": "solar-4", "name": "Jupiter", "category": "Planet", "price": 0, "emoji": "🪐", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}, {"id": "solar-5", "name": "Saturn", "category": "Planet", "price": 0, "emoji": "🪐", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}]
 };

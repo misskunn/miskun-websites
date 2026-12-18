@@ -1,8 +1,206 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MISKUN Admin</title><style>
-body{font-family:system-ui;background:#f7f3ed;color:#211d29;margin:0;padding:24px}.wrap{max-width:900px;margin:auto}.card{background:white;padding:22px;border-radius:18px;margin:14px 0}input,select,button{padding:12px;border:1px solid #ddd;border-radius:9px;margin:5px}button{background:#242033;color:white;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
-</style></head><body><main class="wrap"><h1>MISKUN Shared Admin</h1><section class="card" id="login"><h2>Sign in</h2><input id="username" placeholder="Username"><input id="password" type="password" placeholder="Password"><button id="sign">Sign in</button><p id="status"></p></section><section class="card" id="panel" hidden><h2>Project inbox</h2><select id="project"><option>drink</option><option>restaurant</option><option>lamp</option><option>delivery</option><option>creative</option><option>gallery</option><option>solar</option></select><button id="orders">Load orders</button><button id="messages">Load messages</button><pre id="result"></pre></section></main><script>
-const API=prompt("Enter shared API URL (e.g. https://your-api.onrender.com)")||"";let token="";
-document.getElementById("sign").onclick=async()=>{try{let r=await fetch(API+"/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.getElementById("username").value,password:document.getElementById("password").value})});let d=await r.json();if(!r.ok)throw Error(d.message);token=d.token;document.getElementById("login").hidden=true;document.getElementById("panel").hidden=false}catch(e){document.getElementById("status").textContent=e.message}};
-async function load(kind){let p=document.getElementById("project").value;let r=await fetch(API+"/api/admin/"+p+"/"+kind,{headers:{Authorization:"Bearer "+token}});let d=await r.json();document.getElementById("result").textContent=JSON.stringify(d,null,2)}
-document.getElementById("orders").onclick=()=>load("orders");document.getElementById("messages").onclick=()=>load("messages");
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISKUN Shared Admin</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#f7f3ed;color:#211d29;margin:0;padding:24px}
+    .wrap{max-width:960px;margin:auto}
+    .card{background:#fff;padding:22px;border-radius:18px;margin:14px 0;box-shadow:0 8px 24px #0000000a}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    input,select,button,textarea{padding:11px 12px;border:1px solid #ddd;border-radius:9px;font:inherit}
+    input,textarea{flex:1;min-width:160px}
+    button{background:#242033;color:#fff;cursor:pointer;border:0;font-weight:600}
+    button.danger{background:#c0392b}
+    button.secondary{background:#ebe4da;color:#211d29}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f3ed;padding:12px;border-radius:10px;max-height:360px;overflow:auto}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:.95rem}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>MISKUN Shared Admin</h1>
+    <section class="card" id="login">
+      <h2>Sign in</h2>
+      <div class="row">
+        <input id="username" placeholder="Username">
+        <input id="password" type="password" placeholder="Password">
+        <button id="sign">Sign in</button>
+      </div>
+      <p id="status"></p>
+    </section>
+
+    <section class="card" id="panel" hidden>
+      <div class="row">
+        <label><strong>Project:</strong></label>
+        <select id="project">
+          <option value="drink">drink</option>
+          <option value="restaurant">restaurant</option>
+          <option value="lamp">lamp</option>
+          <option value="delivery">delivery</option>
+          <option value="creative">creative</option>
+          <option value="gallery">gallery</option>
+          <option value="solar">solar</option>
+        </select>
+        <button id="btn-products" class="secondary">Load products</button>
+        <button id="btn-orders" class="secondary">Load orders</button>
+        <button id="btn-messages" class="secondary">Load messages</button>
+      </div>
+
+      <h3>Add / Edit Product</h3>
+      <form id="product-form">
+        <input type="hidden" id="p-id">
+        <div class="row" style="margin-bottom:8px;">
+          <input id="p-name" placeholder="Product name" required>
+          <input id="p-category" placeholder="Category" value="General">
+          <input id="p-price" type="number" step="0.01" min="0" placeholder="Price (ETB)" required>
+          <input id="p-stock" type="number" min="0" placeholder="Stock" value="10">
+          <input id="p-emoji" placeholder="Emoji (e.g. 🥤)" value="✦" style="max-width:110px">
+        </div>
+        <div class="row">
+          <input id="p-desc" placeholder="Description">
+          <button type="submit" id="p-save">Save Product</button>
+          <button type="button" id="p-reset" class="secondary">Clear</button>
+        </div>
+      </form>
+      <p id="admin-status"></p>
+
+      <div id="table-wrap"></div>
+      <pre id="result" hidden></pre>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+    const API = "https://miskun-websites.onrender.com";
+    let token = "";
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const projectEl = () => document.getElementById("project").value;
+    const setStatus = msg => { document.getElementById("admin-status").textContent = msg; };
+
+    async function api(path, opts = {}) {
+      const r = await fetch(API + path, {
+        ...opts,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: "Bearer " + token } : {}),
+          ...(opts.headers || {})
+        }
+      });
+      let d = {};
+      try { d = await r.json(); } catch {}
+      if (!r.ok || d.success === false) throw new Error(d.message || `Request failed (${r.status})`);
+      return d;
+    }
+
+    document.getElementById("sign").onclick = async () => {
+      try {
+        const d = await api("/api/admin/login", {
+          method: "POST",
+          body: JSON.stringify({
+            username: document.getElementById("username").value.trim(),
+            password: document.getElementById("password").value
+          })
+        });
+        token = d.token;
+        document.getElementById("login").hidden = true;
+        document.getElementById("panel").hidden = false;
+        loadProducts();
+      } catch (e) {
+        document.getElementById("status").textContent = e.message;
+      }
+    };
+
+    async function loadProducts() {
+      const p = projectEl();
+      try {
+        const d = await api(`/api/admin/${p}/products`);
+        document.getElementById("result").hidden = true;
+        const wrap = document.getElementById("table-wrap");
+        if (!d.products.length) { wrap.innerHTML = "<p>No products yet in this project.</p>"; return; }
+        wrap.innerHTML = `<table><thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody>` +
+          d.products.map(x => `<tr>
+            <td>${esc(x.emoji || "✦")} ${esc(x.name)}</td>
+            <td>${esc(x.category)}</td>
+            <td>${Number(x.price || 0).toLocaleString()} ETB</td>
+            <td>${Number(x.stock || 0)}</td>
+            <td>
+              <button type="button" class="secondary" data-edit='${esc(JSON.stringify(x))}'>Edit</button>
+              <button type="button" class="danger" data-del="${esc(x._id)}">Delete</button>
+            </td>
+          </tr>`).join("") + `</tbody></table>`;
+        wrap.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+          const x = JSON.parse(b.dataset.edit);
+          document.getElementById("p-id").value = x._id;
+          document.getElementById("p-name").value = x.name || "";
+          document.getElementById("p-category").value = x.category || "";
+          document.getElementById("p-price").value = x.price ?? 0;
+          document.getElementById("p-stock").value = x.stock ?? 0;
+          document.getElementById("p-emoji").value = x.emoji || "✦";
+          document.getElementById("p-desc").value = x.description || "";
+          setStatus("Editing: " + x.name);
+        });
+        wrap.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+          if (!confirm("Delete this product?")) return;
+          try {
+            await api(`/api/admin/${p}/products/${b.dataset.del}`, { method: "DELETE" });
+            setStatus("Product deleted");
+            loadProducts();
+          } catch (e) { setStatus(e.message); }
+        });
+      } catch (e) { setStatus(e.message); }
+    }
+
+    document.getElementById("product-form").onsubmit = async e => {
+      e.preventDefault();
+      const p = projectEl();
+      const id = document.getElementById("p-id").value.trim();
+      const payload = {
+        name: document.getElementById("p-name").value.trim(),
+        category: document.getElementById("p-category").value.trim(),
+        price: Number(document.getElementById("p-price").value),
+        stock: Number(document.getElementById("p-stock").value),
+        emoji: document.getElementById("p-emoji").value.trim(),
+        description: document.getElementById("p-desc").value.trim()
+      };
+      try {
+        if (id) {
+          await api(`/api/admin/${p}/products/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+          setStatus("Product updated");
+        } else {
+          await api(`/api/admin/${p}/products`, { method: "POST", body: JSON.stringify(payload) });
+          setStatus("Product created");
+        }
+        document.getElementById("product-form").reset();
+        document.getElementById("p-id").value = "";
+        loadProducts();
+      } catch (err) { setStatus(err.message); }
+    };
+
+    document.getElementById("p-reset").onclick = () => {
+      document.getElementById("product-form").reset();
+      document.getElementById("p-id").value = "";
+      setStatus("");
+    };
+
+    async function loadJson(kind) {
+      const p = projectEl();
+      try {
+        const d = await api(`/api/admin/${p}/${kind}`);
+        document.getElementById("table-wrap").innerHTML = "";
+        const pre = document.getElementById("result");
+        pre.hidden = false;
+        pre.textContent = JSON.stringify(d, null, 2);
+      } catch (e) { setStatus(e.message); }
+    }
+
+    document.getElementById("btn-products").onclick = loadProducts;
+    document.getElementById("btn-orders").onclick = () => loadJson("orders");
+    document.getElementById("btn-messages").onclick = () => loadJson("messages");
+    document.getElementById("project").onchange = loadProducts;
+  </script>
+</body>
+</html>
