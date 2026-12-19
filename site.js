@@ -155,7 +155,8 @@ function setupCheckout() {
   const f = $("#checkout");
   if (!f) return;
   let submitting = false;
-  let pendingKey = "";
+  const pendingStorageKey = "miskun_pending_order_" + (cfg.PROJECT || "site");
+  let pendingKey = localStorage.getItem(pendingStorageKey) || "";
   const btn = f.querySelector("button[type=submit], button:not([type=button])");
   const defaultBtnText = btn ? btn.textContent : "Place order";
 
@@ -170,7 +171,10 @@ function setupCheckout() {
     }
 
     submitting = true;
-    if (!pendingKey) pendingKey = makeIdempotencyKey();
+    if (!pendingKey) {
+      pendingKey = makeIdempotencyKey();
+      localStorage.setItem(pendingStorageKey, pendingKey);
+    }
     if (btn) {
       btn.disabled = true;
       btn.textContent = "Placing order...";
@@ -199,6 +203,7 @@ function setupCheckout() {
       toast("Order received: " + d.orderId);
       cart = [];
       pendingKey = "";
+      localStorage.removeItem(pendingStorageKey);
       saveCart();
       f.reset();
     } catch (err) {

@@ -5,6 +5,7 @@ const cors = require("cors");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const { MongoClient, ObjectId } = require("mongodb");
+const path = require("path");
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
@@ -35,7 +36,7 @@ app.use(cors({
     return cb(new Error(`Origin not allowed by CORS: ${cleanOrigin}`));
   },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
+  allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"]
 }));
 
 const PROJECTS = ["drink", "restaurant", "lamp", "delivery", "creative", "gallery", "solar"];
@@ -59,6 +60,7 @@ function auth(req, res, next) {
 }
 
 app.get("/", (_req, res) => res.json({ success: true, name: "MISKUN Shared API", projects: PROJECTS }));
+app.get("/admin.html", (_req, res) => res.sendFile(path.join(__dirname, "admin.html")));
 app.get("/api/health", (_req, res) => res.json({ success: true, database: db ? "connected" : "disconnected" }));
 
 app.post("/api/admin/login", async (req, res) => {
@@ -421,12 +423,9 @@ app.post("/api/:project/orders", async (req, res, next) => {
 
     res.status(201).json({ success: true, orderId: result.orderId, order: result.order });
   } catch (e) {
-    if (idempotencyKey) {
-      const p = projectFrom(req);
-      if (validProject(p)) {
-        await col("idempotency_keys").deleteOne({ project: p, key: idempotencyKey }).catch(() => {});
-      }
-    }
+    // Do not release an idempotency key after an uncertain database/commit error.
+    // The order may already have been committed; retaining the key prevents a retry
+    // from creating a duplicate order. An administrator can inspect the order log.
     next(e);
   }
 });
@@ -450,6 +449,15 @@ app.post("/api/:project/messages", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+app.get("/api/admin/:project/orders", auth, async (req, res, next) => {
+  try {
+    const p = projectFrom(req);
+    if (!validProject(p)) return fail(res, 404, "Unknown project");
+    const orders = await col("orders").find({ project: p }).sort({ createdAt: -1 }).limit(500).toArray();
+    res.json({ success: true, count: orders.length, orders });
+  } catch (e) { next(e); }
+});
+
 app.get("/api/admin/:project/messages", auth, async (req, res, next) => {
   try {
     const p = projectFrom(req);
@@ -470,6 +478,9 @@ app.use((err, _req, res, _next) => {
 (async () => {
   if (!process.env.MONGODB_URI || !process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
     throw new Error("Set MONGODB_URI and a JWT_SECRET of at least 32 characters");
+  }
+  if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD_HASH) {
+    throw new Error("Set ADMIN_USERNAME and ADMIN_PASSWORD_HASH before starting the API");
   }
   const client = new MongoClient(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 15000 });
   mongoClient = client;

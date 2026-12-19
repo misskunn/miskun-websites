@@ -33,5 +33,5 @@ For each site below, deploy as a Static Site on Render with Publish Directory `.
 - [ ] Confirm products load from `/api/:project/products` (not just `DEMO_PRODUCTS`).
 - [ ] Submit a test order on one site and verify it appears in `admin.html`.
 - [ ] Submit a test message on one site and verify it appears in `admin.html`.
-- [ ] Update an order status in `admin.html` and confirm persistence after refresh.
+- [ ] Confirm orders appear in the admin-only Orders view after a test checkout.
 - [ ] Confirm CORS blocks unknown origins and allows all 7 deployed site origins.
