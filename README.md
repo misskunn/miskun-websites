@@ -1,4 +1,4 @@
-# MISKUN SOLAR SYSTEM
+# MISKUN CREATIVE
 
 Independent static frontend. Open `index.html` for the local preview.
 
