@@ -1,0 +1,308 @@
+<!-- Original README.md documentation:
+# MISKUN SOLAR SYSTEM
+
+Independent static frontend. Open `index.html` for the local preview.
+
+## Connect the API
+Edit `assets/js/config.js` and replace `https://YOUR-SHARED-BACKEND.onrender.com` with your deployed Shared Backend URL. For a local preview, run a local static server on a port listed in backend `ALLOWED_ORIGINS`.
+
+The website works in preview mode with sample items. Live product/order/message persistence requires the shared backend and MongoDB configuration.
+
+-->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Travel through an interactive-style guide to the Sun and planets. Select a world to discover a few fascinating facts."><title>MISKUN SOLAR SYSTEM</title><style>
+:root{--ink:#201b2b;--paper:#fffaf2;--accent:#f27b38;--accent2:#9b59d0;--muted:#756d7b;--card:#fff;--line:#eee5dc}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--paper);color:var(--ink)}
+a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.wrap{width:min(1120px,92%);margin:auto}.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;gap:16px}.brand{font-weight:950;letter-spacing:.13em;font-size:1.15rem}.navlinks{display:flex;gap:22px;color:var(--muted);font-size:.92rem}.pill{display:inline-flex;padding:12px 19px;border-radius:99px;background:var(--ink);color:white;font-weight:750}
+.hero{padding:68px 0 58px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:.75rem;font-weight:800;color:var(--accent)}h1{font-size:clamp(2.8rem,7vw,5.6rem);line-height:.98;letter-spacing:-.065em;margin:14px 0 20px}.lead{font-size:1.08rem;line-height:1.7;color:var(--muted);max-width:540px}.hero-art{min-height:330px;border-radius:32px;background:radial-gradient(circle at 30% 30%,#fff 0 8%,transparent 9%),linear-gradient(140deg,var(--accent2),var(--accent));display:grid;place-items:center;font-size:clamp(6rem,16vw,11rem);box-shadow:0 25px 65px #34204b22}
+.section{padding:54px 0}.section h2{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0 0 12px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:25px}.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 10px 30px #33221108}.item-art{height:170px;border-radius:16px;background:linear-gradient(140deg,#ffe2b6,#f5a26c);display:grid;place-items:center;font-size:5rem;margin-bottom:16px}.price{font-weight:900;font-size:1.2rem}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{padding:12px 17px;border-radius:12px;background:var(--accent);color:white;font-weight:800}.btn.secondary{background:#f2e9df;color:var(--ink)}.field{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:white;margin:7px 0 14px}.footer{padding:36px 0;border-top:1px solid var(--line);color:var(--muted);margin-top:45px}.notice{padding:14px;border-radius:12px;background:#f1e8ff;margin:12px 0}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#201b2b;color:white;padding:13px 18px;border-radius:99px;display:none;z-index:5}.toast.show{display:block}
+@media(max-width:760px){.nav{flex-wrap:wrap}.navlinks{display:flex;order:3;width:100%;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.84rem}.hero{grid-template-columns:1fr;padding-top:38px}.hero-art{min-height:230px}.grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.navlinks{font-size:.78rem;gap:8px}.grid{grid-template-columns:1fr}.section{padding:38px 0}}
+
+</style><style>:root{--accent:#8a73e8;--accent2:#111b3b}</style></head>
+<body><header class="wrap nav"><a class="brand" href="#">MISKUN</a><nav class="navlinks"><a href="#home">Home</a><a href="#products">Explore</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="pill" href="#bag">Bag <span id="cart-count">0</span></a></header>
+<main><section class="wrap hero" id="home"><div><div class="eyebrow">MISKUN SOLAR SYSTEM</div><h1>Explore our cosmic neighbourhood.</h1><p class="lead">Travel through an interactive-style guide to the Sun and planets. Select a world to discover a few fascinating facts.</p><div class="actions"><a class="pill" href="#products">Explore now</a><a class="btn secondary" href="#about">Discover MISKUN</a></div></div><div class="hero-art">🪐</div></section>
+<section class="section wrap"><h2>Meet the planets</h2><div class="grid" id="planets"><button class="card" data-planet="Mercury">☿️ Mercury</button><button class="card" data-planet="Venus">♀ Venus</button><button class="card" data-planet="Earth">🌍 Earth</button><button class="card" data-planet="Mars">🔴 Mars</button><button class="card" data-planet="Jupiter">🪐 Jupiter</button><button class="card" data-planet="Saturn">🪐 Saturn</button></div><p class="notice" id="planet-info">Choose a planet to read about it.</p></section>
+<section class="section wrap" id="products"><div class="eyebrow">Discover</div><h2>Made to be enjoyed</h2><p class="muted">Explore our selection. Search by name to find what you need.</p><input class="field" id="search" placeholder="Search..."><div class="grid" id="products-grid"></div></section>
+<section class="section wrap" id="bag"><div class="card"><h2>Your bag</h2><div id="cart-items"></div><p class="price">Total: <span id="cart-total">0</span></p><form id="checkout"><h3>Checkout</h3><input class="field" name="name" required placeholder="Your name"><input class="field" name="phone" required placeholder="Phone number"><input class="field" name="address" placeholder="Delivery address"><button class="btn">Place order</button></form></div></section>
+<section class="section wrap" id="about"><h2>About MISKUN SOLAR SYSTEM</h2><p class="lead">Travel through an interactive-style guide to the Sun and planets. Select a world to discover a few fascinating facts.</p></section>
+<section class="section wrap" id="contact"><div class="card"><h2>Say hello</h2><form id="contact-form"><input class="field" name="name" required placeholder="Your name"><input class="field" name="email" type="email" placeholder="Email"><textarea class="field" name="message" required placeholder="Your message"></textarea><button class="btn">Send message</button></form></div></section>
+</main><footer class="footer"><div class="wrap">© <span id="year"></span> MISKUN SOLAR SYSTEM · Part of MISKUN</div></footer><div class="toast" id="toast"></div>
+<script>
+window.MISKUN_CONFIG = {
+  PROJECT: "solar",
+  API_BASE: "https://miskun-websites.onrender.com",
+  CURRENCY: "ETB",
+  DEMO_PRODUCTS: [{"id": "solar-0", "name": "Mercury", "category": "Planet", "price": 0, "emoji": "☿️", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}, {"id": "solar-1", "name": "Venus", "category": "Planet", "price": 0, "emoji": "♀️", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}, {"id": "solar-2", "name": "Earth", "category": "Planet", "price": 0, "emoji": "🌍", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}, {"id": "solar-3", "name": "Mars", "category": "Planet", "price": 0, "emoji": "🔴", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}, {"id": "solar-4", "name": "Jupiter", "category": "Planet", "price": 0, "emoji": "🪐", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}, {"id": "solar-5", "name": "Saturn", "category": "Planet", "price": 0, "emoji": "🪐", "description": "A customer favourite from MISKUN SOLAR SYSTEM."}]
+};
+
+</script><script>
+"use strict";
+const cfg = window.MISKUN_CONFIG || { API_BASE: "", PROJECT: "" };
+const API_BASE = (cfg.API_BASE || "").replace(/\/+$/, "");
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = n => `${Number(n || 0).toLocaleString()} ${cfg.CURRENCY || "ETB"}`;
+const cartKey = "miskun_cart_" + (cfg.PROJECT || "site");
+const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
+
+let cart = [];
+try {
+  cart = JSON.parse(localStorage.getItem(cartKey) || "[]");
+  if (!Array.isArray(cart)) cart = [];
+} catch {
+  cart = [];
+}
+
+function isRealMongoId(val) {
+  return typeof val === "string" && OBJECT_ID_RE.test(val.trim());
+}
+
+function saveCart() {
+  localStorage.setItem(cartKey, JSON.stringify(cart));
+  renderCartCount();
+  renderCart();
+}
+
+function renderCartCount() {
+  const el = $("#cart-count");
+  if (el) el.textContent = cart.reduce((n, x) => n + (Number(x.qty) || 0), 0);
+}
+
+function toast(t) {
+  const e = $("#toast");
+  if (e) {
+    e.textContent = t;
+    e.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => e.classList.remove("show"), 2600);
+  }
+}
+
+async function api(path, opts = {}) {
+  if (!API_BASE) throw new Error("API URL is not configured");
+  const mergedHeaders = { "Content-Type": "application/json", ...(opts.headers || {}) };
+  const r = await fetch(API_BASE + path, {
+    ...opts,
+    headers: mergedHeaders
+  });
+  let d = {};
+  try { d = await r.json(); } catch {}
+  if (!r.ok || d.success === false) throw new Error(d.message || `Request failed (${r.status})`);
+  return d;
+}
+
+function addItem(item) {
+  const mongoId = item && item._id && isRealMongoId(String(item._id)) ? String(item._id).trim() : "";
+  const rawId = String(item._id || item.id || item.name);
+  const isDemo = !mongoId && (Boolean(item.isDemo) || (Array.isArray(cfg.DEMO_PRODUCTS) && cfg.DEMO_PRODUCTS.some(d => String(d.id) === rawId || d.name === item.name)));
+  const id = mongoId || rawId;
+  const existing = cart.find(i => i.id === id);
+  if (existing) existing.qty = Number(existing.qty || 1) + 1;
+  else cart.push({ id, productId: mongoId || null, isDemo, name: item.name, price: Number(item.price) || 0, qty: 1 });
+  saveCart();
+  toast("Added to your bag");
+}
+
+function updateQty(id, delta) {
+  const existing = cart.find(i => i.id === id);
+  if (!existing) return;
+  existing.qty = Number(existing.qty || 1) + delta;
+  if (existing.qty <= 0) cart = cart.filter(i => i.id !== id);
+  saveCart();
+}
+
+function removeItem(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart();
+}
+
+function productsFallback() {
+  return (cfg.DEMO_PRODUCTS || []).map(p => ({ ...p, isDemo: true }));
+}
+
+async function loadProducts() {
+  let list = productsFallback();
+  if (API_BASE && cfg.PROJECT) {
+    try {
+      const d = await api(`/api/${cfg.PROJECT}/products`);
+      if (Array.isArray(d.products) && d.products.length) {
+        list = d.products.map(p => ({ ...p, isDemo: false }));
+      }
+    } catch (e) {
+      toast("Showing preview items — API unreachable");
+    }
+  }
+  return list;
+}
+
+function renderProducts(items) {
+  const host = $("#products-grid") || $("#products");
+  if (!host) return;
+  if (!items.length) {
+    host.innerHTML = `<p class="muted">No matching items found.</p>`;
+    return;
+  }
+  host.innerHTML = items.map((p, i) => `
+    <article class="card">
+      <div class="item-art">${esc(p.emoji || "✦")}</div>
+      <div class="muted">${esc(p.category || "Featured")}</div>
+      <h3>${esc(p.name)}</h3>
+      <p class="muted">${esc(p.description || "Made with care, ready for you.")}</p>
+      <div class="price">${money(p.price)}</div>
+      <button class="btn" type="button" data-add="${i}">Add to bag</button>
+    </article>
+  `).join("");
+  host.querySelectorAll("[data-add]").forEach(b => {
+    b.onclick = () => addItem(items[Number(b.dataset.add)]);
+  });
+}
+
+function renderCart() {
+  const el = $("#cart-items");
+  if (el) {
+    if (!cart.length) {
+      el.innerHTML = "<p>Your bag is empty.</p>";
+    } else {
+      el.innerHTML = cart.map(x => `
+        <div class="cart-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;">
+          <span>${esc(x.name)} × ${Number(x.qty)} <b>${money(Number(x.price) * Number(x.qty))}</b></span>
+          <span style="display:flex;gap:4px;">
+            <button type="button" class="btn" style="padding:4px 8px;" data-dec="${esc(x.id)}">−</button>
+            <button type="button" class="btn" style="padding:4px 8px;" data-inc="${esc(x.id)}">+</button>
+            <button type="button" class="btn" style="padding:4px 8px;" data-rem="${esc(x.id)}">×</button>
+          </span>
+        </div>
+      `).join("");
+      el.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => updateQty(b.dataset.dec, -1));
+      el.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => updateQty(b.dataset.inc, 1));
+      el.querySelectorAll("[data-rem]").forEach(b => b.onclick = () => removeItem(b.dataset.rem));
+    }
+  }
+  const total = $("#cart-total");
+  if (total) total.textContent = money(cart.reduce((s, x) => s + Number(x.price) * Number(x.qty), 0));
+}
+
+function makeIdempotencyKey() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return "ord-" + window.crypto.randomUUID();
+  }
+  return "ord-" + Date.now() + "-" + Math.random().toString(36).slice(2, 12);
+}
+
+function setupCheckout() {
+  const f = $("#checkout");
+  if (!f) return;
+  let submitting = false;
+  const pendingStorageKey = "miskun_pending_order_" + (cfg.PROJECT || "site");
+  let pendingKey = localStorage.getItem(pendingStorageKey) || "";
+  const btn = f.querySelector("button[type=submit], button:not([type=button])");
+  const defaultBtnText = btn ? btn.textContent : "Place order";
+
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (submitting) return;
+    if (!cart.length) return toast("Your bag is empty");
+
+    const hasDemoOnly = cart.some(x => x.isDemo && !isRealMongoId(x.productId || x.id));
+    if (hasDemoOnly) {
+      return toast("Preview/demo items cannot place live orders. Please connect to the catalog.");
+    }
+
+    submitting = true;
+    if (!pendingKey) {
+      pendingKey = makeIdempotencyKey();
+      localStorage.setItem(pendingStorageKey, pendingKey);
+    }
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Placing order...";
+    }
+
+    const fd = new FormData(f);
+    const payload = {
+      idempotencyKey: pendingKey,
+      customerName: String(fd.get("name") || "").trim(),
+      phone: String(fd.get("phone") || "").trim(),
+      address: String(fd.get("address") || "").trim(),
+      items: cart.map(x => ({
+        productId: isRealMongoId(x.productId) ? x.productId : (isRealMongoId(x.id) ? x.id : null),
+        isDemo: Boolean(x.isDemo),
+        name: x.name,
+        price: Number(x.price) || 0,
+        quantity: Number(x.qty) || 1
+      }))
+    };
+    try {
+      const d = await api(`/api/${cfg.PROJECT}/orders`, {
+        method: "POST",
+        headers: { "Idempotency-Key": pendingKey },
+        body: JSON.stringify(payload)
+      });
+      toast("Order received: " + d.orderId);
+      cart = [];
+      pendingKey = "";
+      localStorage.removeItem(pendingStorageKey);
+      saveCart();
+      f.reset();
+    } catch (err) {
+      toast(err.message || "Could not submit order");
+    } finally {
+      submitting = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = defaultBtnText;
+      }
+    }
+  };
+}
+
+function setupContact() {
+  const f = $("#contact-form");
+  if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(f);
+    try {
+      await api(`/api/${cfg.PROJECT}/messages`, {
+        method: "POST",
+        body: JSON.stringify({
+          name: String(fd.get("name") || "").trim(),
+          email: String(fd.get("email") || "").trim(),
+          message: String(fd.get("message") || "").trim()
+        })
+      });
+      toast("Message sent");
+      f.reset();
+    } catch (err) {
+      toast(err.message || "Could not send message");
+    }
+  };
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  renderCartCount();
+  renderCart();
+  setupCheckout();
+  setupContact();
+  const items = await loadProducts();
+  renderProducts(items);
+  const search = $("#search");
+  if (search) {
+    search.oninput = () => {
+      const q = search.value.trim().toLowerCase();
+      renderProducts(items.filter(x =>
+        String(x.name || "").toLowerCase().includes(q) ||
+        String(x.category || "").toLowerCase().includes(q) ||
+        String(x.description || "").toLowerCase().includes(q)
+      ));
+    };
+  }
+});
+
+</script><script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+<script>
+
+
+document.querySelectorAll('[data-planet]').forEach(b=>b.addEventListener('click',()=>document.getElementById('planet-info').textContent=b.dataset.planet+' is one of the worlds orbiting our Sun. Explore its place in the solar system.'));
+</script></body></html>
