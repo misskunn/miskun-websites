@@ -1,0 +1,92 @@
+--- a/server.js
++++ b/server.js
+@@
+-app.use(express.json({ limit: "1mb" }));
++app.use(express.json({ limit: "2mb" }));
+@@
+-// ---- PUBLIC PRODUCTS ----
++// ---- DRINK ORIGINAL CATALOG BULK IMPORT ----
++// Protected by the existing admin JWT. Imports only into the DRINK project.
++app.post("/api/admin/drink/products/bulk", auth, async (req, res, next) => {
++  try {
++    const products = req.body && req.body.products;
++    if (!Array.isArray(products) || products.length !== 64) {
++      return fail(res, 400, "Expected exactly 64 original DRINK products.");
++    }
++
++    const existing = await col("products").countDocuments({ project: "drink" });
++    if (existing > 0) {
++      return fail(
++        res,
++        409,
++        `DRINK already has ${existing} products. Import cancelled to prevent duplicates.`
++      );
++    }
++
++    const now = new Date();
++    const docs = products.map((p, index) => {
++      if (!p || typeof p.name !== "string" || !p.name.trim()) {
++        throw new Error(`Invalid product at position ${index + 1}`);
++      }
++      const price = Number(p.price);
++      if (!Number.isFinite(price) || price < 0) {
++        throw new Error(`Invalid price at position ${index + 1}`);
++      }
++      return {
++        project: "drink",
++        id: String(p.id || `drink-${index}`),
++        name: p.name.trim(),
++        description: String(p.description || "").trim(),
++        category: String(p.category || "General").trim(),
++        emoji: String(p.emoji || "🥤").trim(),
++        price,
++        stock: 0,
++        image: "",
++        img: String(p.img || ""),
++        active: true,
++        createdAt: now,
++        updatedAt: now
++      };
++    });
++
++    const result = await col("products").insertMany(docs, { ordered: true });
++    return res.status(201).json({
++      success: true,
++      count: result.insertedCount,
++      message: "Original DRINK catalog imported. Set real stock before accepting orders."
++    });
++  } catch (error) {
++    if (error && /^Invalid (product|price)/.test(String(error.message || ""))) {
++      return fail(res, 400, error.message);
++    }
++    next(error);
++  }
++});
++
++// ---- PUBLIC PRODUCTS ----
+@@
+ async function resolveProjectProduct(project, rawItem, session) {
+   const opts = session ? { session } : {};
+   const rawId = typeof (rawItem.productId || rawItem.id) === "string"
+     ? String(rawItem.productId || rawItem.id).trim()
+     : "";
+
+   if (rawId && isObjectIdHex(rawId)) {
+-    return col("products").findOne(
++    const found = await col("products").findOne(
+       { _id: new ObjectId(rawId), project, active: { $ne: false } },
+       opts
+     );
++    if (found) return found;
+   }
+
+-  if (!rawId && typeof rawItem.name === "string" && rawItem.name.trim()) {
++  // Older DRINK carts may send IDs such as "drink-0", not MongoDB ObjectIds.
++  // Fall back to an exact product-name lookup for those legacy IDs.
++  if (typeof rawItem.name === "string" && rawItem.name.trim()) {
+     const matches = await col("products")
+       .find({ name: rawItem.name.trim(), project, active: { $ne: false } }, opts)
+       .limit(2)
+@@
+   return null;
+ }

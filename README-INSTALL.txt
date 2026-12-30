@@ -1,24 +1,36 @@
-# MISKUN DRINK Bulk Import update
+MISKUN DRINK — Shared Backend Fix
 
-Included:
-- `admin.html`: shared dashboard with a DRINK-only import section and the original 64-product catalog embedded.
-- `server-bulk-import.patch`: exact backend changes to apply to your existing `server.js`.
-- `drink-catalog-original-64.json`: original catalog data extracted from `drink.html`.
+Files
+- server.js.patch: exact changes for the existing shared-backend/server.js.
 
-## Apply changes
-1. Replace the repository's root `admin.html` with this `admin.html`.
-2. Open your existing root `server.js` and apply the changes in `server-bulk-import.patch`:
-   - change JSON body limit from `1mb` to `2mb`;
-   - insert the route immediately after the admin product CRUD route declarations and before the public product POST route.
-3. Check that the backend deploys successfully on Render.
-4. Open `https://miskun-websites.onrender.com/admin.html`, sign in, choose `drink`.
-5. Press **Import 64 products** once. The server rejects the import if any DRINK products already exist.
-6. After import, use each product's **Edit** button to set its real stock count.
+What this fixes
+1. Adds the missing POST /api/admin/drink/products/bulk endpoint used by the
+   DRINK admin's "Import 64 products" button.
+2. Raises JSON request limit from 1mb to 2mb.
+3. Fixes order product lookup: older cart IDs such as "drink-0" can now fall
+   back to an exact product-name lookup instead of being rejected immediately.
 
-Important:
-- The import route is protected by the existing admin JWT authentication.
-- It only imports into project `drink`.
-- It preserves the original names, categories, ETB prices, descriptions, IDs and image keys.
-- Stock is intentionally initialized to `0`; no real inventory quantities were supplied.
-- No live database import is performed by creating or deploying these files. You must press the import button after deployment.
-- MISKUN ELECTRONICS and MISKUN MAIN WEBSITE are not touched.
+Important
+- This is a PATCH, not a complete replacement server.js. Keep your existing
+  server.js and apply these changes to it.
+- Do not replace server.js with the patch file.
+- The import route requires the existing admin login/JWT.
+- It imports only when the drink project currently has zero products.
+- Imported stock is deliberately 0. Enter verified real stock in Shared Admin
+  before accepting customer orders.
+- No MongoDB data is deleted or changed by applying this code patch.
+
+How to apply
+1. Open the existing shared-backend/server.js in GitHub or Acode.
+2. Change express.json limit from "1mb" to "2mb".
+3. Insert the complete DRINK BULK IMPORT block from the patch immediately
+   before // ---- PUBLIC PRODUCTS ----.
+4. Replace the existing resolveProjectProduct function with the patched
+   version shown in the patch.
+5. Save/commit the file and let the Render shared backend deploy.
+6. Open https://miskun-websites.onrender.com/api/health and confirm database
+   is connected. Then return to Shared Admin and try Import 64 products.
+
+If the DRINK project already contains products, the import intentionally stops
+with a 409 response to prevent duplicates. Do not delete existing products
+without first checking them.
