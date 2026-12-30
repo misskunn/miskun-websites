@@ -1,28 +1,18 @@
-# MISKUN Shared Backend
+# MISKUN RESTAURANT — Menu Update
 
-One API serves seven independent websites: drink, restaurant, lamp, delivery, creative, gallery and solar.
-Every database record is tagged with a server-validated project key. Admin-only routes require a JWT.
+## Files
+- `index.html` — updated responsive restaurant frontend and menu preview.
+- `menu-products.json` — the same 20 menu products, ready to use as a reference when adding products to the Restaurant Admin catalog.
 
-## Setup
-1. Install Node.js 22.
-2. Copy `.env.example` to `.env`.
-3. Create a separate MongoDB database (recommended: `miskun_shared`). Do not point this service at the existing Electronics database.
-4. Set `MONGODB_URI`, `JWT_SECRET` (32+ random characters), `ADMIN_USERNAME`, and `ADMIN_PASSWORD_HASH`.
-5. Generate a bcrypt hash locally: `node -e "require('bcryptjs').hash('YOUR_NEW_PASSWORD',12).then(console.log)"`.
-6. `npm install`, then `npm start`.
+## Deploy
+This is the `restaurant` frontend folder. In the `miskun-websites` GitHub repository, replace the contents of the existing `restaurant/` folder with these files. Keep the Render Static Site Root Directory set to `restaurant`.
 
-## Admin dashboard
-After deployment, open `https://YOUR-BACKEND.onrender.com/admin.html` to sign in. The dashboard uses the same backend origin automatically.
+The frontend continues to use:
+- Project key: `restaurant`
+- Shared API: `https://miskun-websites.onrender.com`
+- Currency: ETB
 
-## API
-- `GET /api/health`
-- `GET /api/:project/products`
-- `POST /api/:project/orders`
-- `POST /api/:project/messages`
-- `POST /api/admin/login`
-- Admin: product CRUD, orders and messages under `/api/admin/:project/...`
+## Important: live orders
+The 20 products are preview fallback items. They are not automatically inserted into MongoDB. To accept live orders, add the products to the Restaurant project in the existing Admin Products dashboard so the API returns real MongoDB product records. Preview items intentionally cannot be submitted as live orders.
 
-Allowed project keys: `drink`, `restaurant`, `lamp`, `delivery`, `creative`, `gallery`, `solar`.
-
-## Safety
-Never commit `.env`. Keep this service on its own database and credentials. Do not alter the MISKUN ELECTRONICS backend or its collections.
+The listed prices are suggested sample prices and should be confirmed before publishing.

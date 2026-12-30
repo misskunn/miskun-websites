@@ -1,0 +1,162 @@
+[
+  {
+    "id": "restaurant-menu-01",
+    "name": "Green Garden Bowl",
+    "category": "Bowls",
+    "price": 380,
+    "emoji": "🥬",
+    "description": "Fresh greens, brown rice, cucumber, tomato and house dressing."
+  },
+  {
+    "id": "restaurant-menu-02",
+    "name": "Crispy Chicken Bowl",
+    "category": "Bowls",
+    "price": 480,
+    "emoji": "🍗",
+    "description": "Crispy chicken served with rice, fresh vegetables and signature sauce."
+  },
+  {
+    "id": "restaurant-menu-03",
+    "name": "Beef Power Bowl",
+    "category": "Bowls",
+    "price": 520,
+    "emoji": "🥩",
+    "description": "Seasoned beef, wholesome grains and colourful fresh toppings."
+  },
+  {
+    "id": "restaurant-menu-04",
+    "name": "Roasted Veggie Bowl",
+    "category": "Bowls",
+    "price": 360,
+    "emoji": "🥕",
+    "description": "Roasted seasonal vegetables, grains and herb dressing."
+  },
+  {
+    "id": "restaurant-menu-05",
+    "name": "Avocado Chicken Bowl",
+    "category": "Bowls",
+    "price": 490,
+    "emoji": "🥑",
+    "description": "Grilled chicken, avocado, greens and lemon dressing."
+  },
+  {
+    "id": "restaurant-menu-06",
+    "name": "Grilled Chicken Plate",
+    "category": "Grilled Meals",
+    "price": 450,
+    "emoji": "🍗",
+    "description": "Grilled chicken with rice and fresh vegetables."
+  },
+  {
+    "id": "restaurant-menu-07",
+    "name": "Grilled Beef Plate",
+    "category": "Grilled Meals",
+    "price": 520,
+    "emoji": "🥩",
+    "description": "Grilled beef served with vegetables and your choice of side."
+  },
+  {
+    "id": "restaurant-menu-08",
+    "name": "Fresh Garden Salad",
+    "category": "Salads",
+    "price": 280,
+    "emoji": "🥗",
+    "description": "Crisp lettuce, cucumber, tomato, carrot and house dressing."
+  },
+  {
+    "id": "restaurant-menu-09",
+    "name": "Greek Salad",
+    "category": "Salads",
+    "price": 320,
+    "emoji": "🫒",
+    "description": "Tomato, cucumber, olives, feta-style cheese and herbs."
+  },
+  {
+    "id": "restaurant-menu-10",
+    "name": "Avocado Salad",
+    "category": "Salads",
+    "price": 340,
+    "emoji": "🥑",
+    "description": "Fresh avocado with greens, tomato and lemon dressing."
+  },
+  {
+    "id": "restaurant-menu-11",
+    "name": "Golden Fries",
+    "category": "Sides",
+    "price": 120,
+    "emoji": "🍟",
+    "description": "Golden, crispy fries."
+  },
+  {
+    "id": "restaurant-menu-12",
+    "name": "Crispy Chicken Bites",
+    "category": "Sides",
+    "price": 250,
+    "emoji": "🍗",
+    "description": "Bite-sized crispy chicken pieces."
+  },
+  {
+    "id": "restaurant-menu-13",
+    "name": "Garlic Bread",
+    "category": "Sides",
+    "price": 140,
+    "emoji": "🥖",
+    "description": "Toasted bread with garlic and herbs."
+  },
+  {
+    "id": "restaurant-menu-14",
+    "name": "Fresh Lemonade",
+    "category": "Drinks",
+    "price": 100,
+    "emoji": "🍋",
+    "description": "Fresh lemon juice served chilled."
+  },
+  {
+    "id": "restaurant-menu-15",
+    "name": "Mango Smoothie",
+    "category": "Drinks",
+    "price": 180,
+    "emoji": "🥭",
+    "description": "Smooth mango blended until creamy."
+  },
+  {
+    "id": "restaurant-menu-16",
+    "name": "Strawberry Smoothie",
+    "category": "Drinks",
+    "price": 180,
+    "emoji": "🍓",
+    "description": "Strawberry smoothie made for a refreshing treat."
+  },
+  {
+    "id": "restaurant-menu-17",
+    "name": "Tropical Smoothie",
+    "category": "Drinks",
+    "price": 190,
+    "emoji": "🍍",
+    "description": "A refreshing blend of tropical fruits."
+  },
+  {
+    "id": "restaurant-menu-18",
+    "name": "Chocolate Brownie",
+    "category": "Desserts",
+    "price": 150,
+    "emoji": "🍫",
+    "description": "Rich chocolate brownie."
+  },
+  {
+    "id": "restaurant-menu-19",
+    "name": "Cheesecake Slice",
+    "category": "Desserts",
+    "price": 220,
+    "emoji": "🍰",
+    "description": "Creamy cheesecake slice."
+  },
+  {
+    "id": "restaurant-menu-20",
+    "name": "Fresh Fruit Bowl",
+    "category": "Desserts",
+    "price": 160,
+    "emoji": "🍉",
+    "description": "A colourful bowl of seasonal fresh fruit."
+  }
+]
