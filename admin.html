@@ -14,9 +14,13 @@
     button{background:#242033;color:#fff;cursor:pointer;border:0;font-weight:600}
     button.danger{background:#c0392b}
     button.secondary{background:#ebe4da;color:#211d29}
+    button:disabled{opacity:.55;cursor:not-allowed}
     pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f3ed;padding:12px;border-radius:10px;max-height:360px;overflow:auto}
     table{width:100%;border-collapse:collapse;margin-top:12px}
     th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:.95rem}
+    .bulk{border:1px solid #d9e8dc;background:#f4faf5;border-radius:14px;padding:16px;margin:18px 0}
+    .bulk h3{margin:0 0 8px}.muted{color:#625e68;font-size:.92rem}
+    @media(max-width:600px){body{padding:12px}.card{padding:15px;overflow-x:auto}table{min-width:620px}}
   </style>
 </head>
 <body>
@@ -49,6 +53,16 @@
         <button id="btn-messages" class="secondary">Load messages</button>
       </div>
 
+      <section class="bulk" id="drink-bulk" hidden>
+        <h3>DRINK — Import original catalog</h3>
+        <p class="muted">Imports the 64 original products from drink.html. Product names, categories, prices, descriptions and image keys are preserved. Stock is set to 0 because verified inventory counts were not provided.</p>
+        <div class="row">
+          <strong id="bulk-count">64 original products ready</strong>
+          <button type="button" id="bulk-import">Import 64 products</button>
+        </div>
+        <p id="bulk-status" aria-live="polite"></p>
+      </section>
+
       <h3>Add / Edit Product</h3>
       <form id="product-form">
         <input type="hidden" id="p-id">
@@ -66,7 +80,6 @@
         </div>
       </form>
       <p id="admin-status"></p>
-
       <div id="table-wrap"></div>
       <pre id="result" hidden></pre>
     </section>
@@ -75,6 +88,7 @@
   <script>
     "use strict";
     const API = window.MISKUN_API_BASE || window.location.origin;
+    const DRINK_CATALOG = [{"id":"drink-0","name":"Mineral Water & Glass","category":"Water","price":35,"img":"19","description":"Pure, crisp mineral water served chilled."},{"id":"drink-1","name":"Grape Splash Water","category":"Water","price":55,"img":"21","description":"Light flavoured water with a hint of grape."},{"id":"drink-2","name":"Spring Water 500ml","category":"Water","price":30,"img":"28","description":"Clean, cold spring water."},{"id":"drink-3","name":"Cola Classic Bottle","category":"Soft Drinks","price":50,"img":"37","description":"Ice-cold cola in a 500ml bottle."},{"id":"drink-4","name":"Cola Duo Pack","category":"Soft Drinks","price":90,"img":"38","description":"Two chilled cola cans, ready to share."},{"id":"drink-5","name":"Soda Trio Pack","category":"Soft Drinks","price":130,"img":"39","description":"Cola, lemon-lime and orange cans together."},{"id":"drink-6","name":"Lemon-Lime Soda Can","category":"Soft Drinks","price":45,"img":"20","description":"Crisp, sparkling lemon-lime soda."},{"id":"drink-7","name":"Mini Lemon-Lime Can","category":"Soft Drinks","price":30,"img":"27","description":"A small can of sparkling lemon-lime."},{"id":"drink-8","name":"Slim Lemon-Lime Can","category":"Soft Drinks","price":50,"img":"33","description":"Tall slim can with a clean citrus bite."},{"id":"drink-9","name":"Lemon Soda Can","category":"Soft Drinks","price":45,"img":"23","description":"Zesty lemon soda, served cold."},{"id":"drink-10","name":"Lime Fizz Can","category":"Soft Drinks","price":45,"img":"24","description":"Bright lemon and lime bubbles."},{"id":"drink-11","name":"Apple Soda Can","category":"Soft Drinks","price":45,"img":"25","description":"Sweet, crisp apple soda."},{"id":"drink-12","name":"Cola Lime Twist","category":"Soft Drinks","price":50,"img":"29","description":"Cola with a fresh twist of lime."},{"id":"drink-13","name":"Citrus Green Soda Can","category":"Soft Drinks","price":45,"img":"30","description":"Bold citrus soda with extra zing."},{"id":"drink-14","name":"Citrus Soda Bottle","category":"Soft Drinks","price":50,"img":"18","description":"Lively citrus soda in a 500ml bottle."},{"id":"drink-15","name":"Grape Soda Can","category":"Soft Drinks","price":45,"img":"31","description":"Sweet and juicy grape soda."},{"id":"drink-16","name":"Orange Soda Can","category":"Soft Drinks","price":45,"img":"34","description":"Bright, bubbly orange soda."},{"id":"drink-17","name":"Strawberry Mojito","category":"Mojito","price":140,"img":"01","description":"Muddled strawberries, mint and ice."},{"id":"drink-18","name":"Strawberry Mint Burst","category":"Mojito","price":160,"img":"03","description":"Fresh strawberries, mint leaves and sparkle."},{"id":"drink-19","name":"Classic Lime Mojito","category":"Mojito","price":130,"img":"05","description":"Lime, fresh mint and plenty of ice."},{"id":"drink-20","name":"Berry Citrus Mojito","category":"Mojito","price":150,"img":"07","description":"Berries, orange and lemon with fresh mint."},{"id":"drink-21","name":"Classic Espresso","category":"Hot Drinks","price":50,"img":"40","description":"A rich, smooth espresso."},{"id":"drink-22","name":"Fresh Filter Coffee","category":"Hot Drinks","price":60,"img":"48","description":"Freshly brewed black coffee."},{"id":"drink-23","name":"Roasted Bean Coffee","category":"Hot Drinks","price":70,"img":"59","description":"Bold coffee from freshly roasted beans."},{"id":"drink-24","name":"Takeaway Coffee","category":"Hot Drinks","price":55,"img":"49","description":"Hot coffee in a cup to go."},{"id":"drink-25","name":"Coffee To Go","category":"Hot Drinks","price":60,"img":"58","description":"Warm coffee with a secure lid."},{"id":"drink-26","name":"Coffee with Cream","category":"Hot Drinks","price":80,"img":"51","description":"Black coffee finished with fresh cream."},{"id":"drink-27","name":"Café Latte","category":"Hot Drinks","price":90,"img":"43","description":"Smooth espresso with steamed milk."},{"id":"drink-28","name":"Cinnamon Macchiato","category":"Hot Drinks","price":100,"img":"50","description":"Layered coffee and milk with cinnamon."},{"id":"drink-29","name":"Caramel Latte","category":"Hot Drinks","price":110,"img":"56","description":"Creamy latte topped with caramel."},{"id":"drink-30","name":"Mocha Delight","category":"Hot Drinks","price":120,"img":"46","description":"Coffee, chocolate and whipped cream."},{"id":"drink-31","name":"Hot Chocolate & Wafer","category":"Hot Drinks","price":110,"img":"44","description":"Rich cocoa with cream and a crisp wafer."},{"id":"drink-32","name":"Whipped Hot Chocolate","category":"Hot Drinks","price":120,"img":"53","description":"Thick hot chocolate with chocolate drizzle."},{"id":"drink-33","name":"Lemon Black Tea","category":"Hot Drinks","price":40,"img":"41","description":"Strong black tea with fresh lemon."},{"id":"drink-34","name":"Mint Lemon Tea","category":"Hot Drinks","price":45,"img":"57","description":"Warm tea with lemon and fresh mint."},{"id":"drink-35","name":"Green Tea","category":"Hot Drinks","price":40,"img":"45","description":"Light, fresh green tea."},{"id":"drink-36","name":"Iced Latte","category":"Iced Latte","price":110,"img":"52","description":"Cold espresso and milk over ice."},{"id":"drink-37","name":"Iced Coffee Set","category":"Iced Latte","price":250,"img":"47","description":"Three iced coffees in three sizes."},{"id":"drink-38","name":"Chocolate Coffee Jelly","category":"Iced Latte","price":120,"img":"42","description":"Iced chocolate coffee with coffee jelly."},{"id":"drink-39","name":"Pearl Milk Tea","category":"Iced Latte","price":130,"img":"54","description":"Creamy iced milk tea with sweet pearls."},{"id":"drink-40","name":"Fresh Orange Juice","category":"Juices","price":90,"img":"13","description":"Squeezed orange juice, served chilled."},{"id":"drink-41","name":"Orange Juice & Straw","category":"Juices","price":100,"img":"17","description":"Sweet orange juice with a fresh orange slice."},{"id":"drink-42","name":"Fresh Lemonade","category":"Juices","price":80,"img":"12","description":"Tangy lemonade with lemon slices."},{"id":"drink-43","name":"Carrot Juice","category":"Juices","price":90,"img":"02","description":"Fresh, naturally sweet carrot juice."},{"id":"drink-44","name":"Golden Citrus Splash","category":"Juices","price":100,"img":"04","description":"Bright citrus juice, full of sunshine."},{"id":"drink-45","name":"Mango Juice Can","category":"Juices","price":55,"img":"26","description":"Sweet mango juice drink, 33cl."},{"id":"drink-46","name":"Fresh Juice Flight","category":"Juices","price":280,"img":"61","description":"Tomato, apple, grapefruit and orange juice."},{"id":"drink-47","name":"Juice Splash Trio","category":"Juices","price":250,"img":"66","description":"Three fruit juices in one colourful set."},{"id":"drink-48","name":"Strawberry Shake","category":"Smoothies & Shakes","price":130,"img":"06","description":"Creamy strawberry shake with fresh fruit."},{"id":"drink-49","name":"Fruit Smoothie Trio","category":"Smoothies & Shakes","price":240,"img":"11","description":"Banana, strawberry and kiwi smoothies."},{"id":"drink-50","name":"Milkshake Trio","category":"Smoothies & Shakes","price":260,"img":"55","description":"Strawberry, vanilla and chocolate shakes."},{"id":"drink-51","name":"Green Lagoon","category":"Coolers","price":150,"img":"08","description":"Tropical green cooler with orange and cherry."},{"id":"drink-52","name":"Yellow Sunrise","category":"Coolers","price":140,"img":"09","description":"Sunny citrus cooler with a cherry on top."},{"id":"drink-53","name":"Blue Lagoon","category":"Coolers","price":150,"img":"60","description":"Icy blue cooler with orange and cherry."},{"id":"drink-54","name":"Sunrise Cooler","category":"Coolers","price":140,"img":"65","description":"Orange and red layers with fresh strawberry."},{"id":"drink-55","name":"Orange Spritz","category":"Coolers","price":140,"img":"16","description":"Sparkling orange cooler over ice."},{"id":"drink-56","name":"Strawberry Ice Cooler","category":"Coolers","price":130,"img":"14","description":"Strawberry cooler with ice and a mini umbrella."},{"id":"drink-57","name":"Pineapple Cream Cooler","category":"Coolers","price":150,"img":"15","description":"Smooth pineapple and coconut-style cooler."},{"id":"drink-58","name":"Lemon Iced Tea","category":"Coolers","price":90,"img":"63","description":"Cold tea with lemon, mint and ice."},{"id":"drink-59","name":"Tropical Trio","category":"Coolers","price":350,"img":"10","description":"Three tropical coolers for sharing."},{"id":"drink-60","name":"Party Cooler Platter","category":"Coolers","price":450,"img":"62","description":"Five colourful coolers for the table."},{"id":"drink-61","name":"Black Energy Drink","category":"Energy Drinks","price":90,"img":"32","description":"Zero sugar energy, ice cold."},{"id":"drink-62","name":"Classic Energy Can","category":"Energy Drinks","price":100,"img":"35","description":"A chilled energy boost."},{"id":"drink-63","name":"Blue Sports Drink","category":"Energy Drinks","price":60,"img":"22","description":"Berry-flavoured sports drink, 591ml."}];
     let token = "";
 
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -108,11 +122,16 @@
         token = d.token;
         document.getElementById("login").hidden = true;
         document.getElementById("panel").hidden = false;
+        syncProjectUI();
         loadProducts();
       } catch (e) {
         document.getElementById("status").textContent = e.message;
       }
     };
+
+    function syncProjectUI() {
+      document.getElementById("drink-bulk").hidden = projectEl() !== "drink";
+    }
 
     async function loadProducts() {
       const p = projectEl();
@@ -153,6 +172,27 @@
         });
       } catch (e) { setStatus(e.message); }
     }
+
+    document.getElementById("bulk-import").onclick = async () => {
+      if (projectEl() !== "drink") return;
+      const ok = confirm("Import the 64 original DRINK products now? All stock values will be 0. This cannot be undone automatically.");
+      if (!ok) return;
+      const button = document.getElementById("bulk-import");
+      const status = document.getElementById("bulk-status");
+      button.disabled = true;
+      status.textContent = "Importing…";
+      try {
+        const d = await api("/api/admin/drink/products/bulk", {
+          method: "POST",
+          body: JSON.stringify({ products: DRINK_CATALOG })
+        });
+        status.textContent = `Success: ${d.count} DRINK products imported. Stock is 0; update actual quantities below.`;
+        loadProducts();
+      } catch (e) {
+        status.textContent = e.message;
+        button.disabled = false;
+      }
+    };
 
     document.getElementById("product-form").onsubmit = async e => {
       e.preventDefault();
@@ -200,7 +240,7 @@
     document.getElementById("btn-products").onclick = loadProducts;
     document.getElementById("btn-orders").onclick = () => loadJson("orders");
     document.getElementById("btn-messages").onclick = () => loadJson("messages");
-    document.getElementById("project").onchange = loadProducts;
+    document.getElementById("project").onchange = () => { syncProjectUI(); loadProducts(); };
   </script>
 </body>
 </html>
