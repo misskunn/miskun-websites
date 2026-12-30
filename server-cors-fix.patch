@@ -1,0 +1,28 @@
+--- a/server.js
++++ b/server.js
+@@
+ const DEFAULT_DEV_ORIGINS = [
+   "http://localhost:8081", "http://localhost:8082",
+   "http://localhost:8083", "http://localhost:8084",
+   "http://localhost:8085", "http://localhost:8086",
+   "http://localhost:8087"
+ ];
++// Production frontends allowed to use this shared API.
++// Keep ALLOWED_ORIGINS for any additional custom domains.
++const DEFAULT_PRODUCTION_ORIGINS = [
++  "https://miskun-drink.onrender.com",
++  "https://miskun-drink1.onrender.com",
++  "https://miskun-restaurant.onrender.com",
++  "https://miskun-lamp.onrender.com",
++  "https://miskun-delivery.onrender.com",
++  "https://miskun-gallery.onrender.com",
++  "https://miskun-solar.onrender.com"
++];
+ const envOrigins = (process.env.ALLOWED_ORIGINS || "")
+   .split(",").map(x => x.trim().replace(/\/+$/, "")).filter(Boolean);
+-const allowedOrigins = Array.from(new Set([...envOrigins, ...DEFAULT_DEV_ORIGINS]));
++const allowedOrigins = Array.from(new Set([
++  ...envOrigins,
++  ...DEFAULT_DEV_ORIGINS,
++  ...DEFAULT_PRODUCTION_ORIGINS
++]));
