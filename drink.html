@@ -325,6 +325,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderCart();
   setupCheckout();
   const items = await loadProducts();
+  cart.forEach(c => {
+    const p = items.find(x => x.name === c.name && isRealMongoId(String(x._id)));
+    if (p) Object.assign(c, { id: String(p._id), productId: String(p._id), isDemo: false, price: Number(p.price) || 0 });
+  });
+  saveCart();
   const extra = [...new Set(items.map(catOf))].filter(c => !CAT_ORDER.includes(c));
   const cats = ["All", ...CAT_ORDER, ...extra];
   let cat = "All", q = "";
