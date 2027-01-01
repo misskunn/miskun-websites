@@ -1,308 +1,79 @@
-<!-- Original README.md documentation:
-# MISKUN CREATIVE
-
-Independent static frontend. Open `index.html` for the local preview.
-
-## Connect the API
-Edit `assets/js/config.js` and replace `https://YOUR-SHARED-BACKEND.onrender.com` with your deployed Shared Backend URL. For a local preview, run a local static server on a port listed in backend `ALLOWED_ORIGINS`.
-
-The website works in preview mode with sample items. Live product/order/message persistence requires the shared backend and MongoDB configuration.
-
--->
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A creative studio for digital experiences, visual stories and thoughtful brand moments. Explore selected work and start a conversation."><title>MISKUN CREATIVE</title><style>
-:root{--ink:#201b2b;--paper:#fffaf2;--accent:#f27b38;--accent2:#9b59d0;--muted:#756d7b;--card:#fff;--line:#eee5dc}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--paper);color:var(--ink)}
-a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
-.wrap{width:min(1120px,92%);margin:auto}.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;gap:16px}.brand{font-weight:950;letter-spacing:.13em;font-size:1.15rem}.navlinks{display:flex;gap:22px;color:var(--muted);font-size:.92rem}.pill{display:inline-flex;padding:12px 19px;border-radius:99px;background:var(--ink);color:white;font-weight:750}
-.hero{padding:68px 0 58px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:.75rem;font-weight:800;color:var(--accent)}h1{font-size:clamp(2.8rem,7vw,5.6rem);line-height:.98;letter-spacing:-.065em;margin:14px 0 20px}.lead{font-size:1.08rem;line-height:1.7;color:var(--muted);max-width:540px}.hero-art{min-height:330px;border-radius:32px;background:radial-gradient(circle at 30% 30%,#fff 0 8%,transparent 9%),linear-gradient(140deg,var(--accent2),var(--accent));display:grid;place-items:center;font-size:clamp(6rem,16vw,11rem);box-shadow:0 25px 65px #34204b22}
-.section{padding:54px 0}.section h2{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0 0 12px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:25px}.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 10px 30px #33221108}.item-art{height:170px;border-radius:16px;background:linear-gradient(140deg,#ffe2b6,#f5a26c);display:grid;place-items:center;font-size:5rem;margin-bottom:16px}.price{font-weight:900;font-size:1.2rem}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{padding:12px 17px;border-radius:12px;background:var(--accent);color:white;font-weight:800}.btn.secondary{background:#f2e9df;color:var(--ink)}.field{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:white;margin:7px 0 14px}.footer{padding:36px 0;border-top:1px solid var(--line);color:var(--muted);margin-top:45px}.notice{padding:14px;border-radius:12px;background:#f1e8ff;margin:12px 0}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#201b2b;color:white;padding:13px 18px;border-radius:99px;display:none;z-index:5}.toast.show{display:block}
-@media(max-width:760px){.nav{flex-wrap:wrap}.navlinks{display:flex;order:3;width:100%;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.84rem}.hero{grid-template-columns:1fr;padding-top:38px}.hero-art{min-height:230px}.grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.navlinks{font-size:.78rem;gap:8px}.grid{grid-template-columns:1fr}.section{padding:38px 0}}
-
-</style><style>:root{--accent:#fa6b58;--accent2:#4359d7}</style></head>
-<body><header class="wrap nav"><a class="brand" href="#">MISKUN</a><nav class="navlinks"><a href="#home">Home</a><a href="#products">Explore</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="pill" href="#bag">Bag <span id="cart-count">0</span></a></header>
-<main><section class="wrap hero" id="home"><div><div class="eyebrow">MISKUN CREATIVE</div><h1>Ideas made visible.</h1><p class="lead">A creative studio for digital experiences, visual stories and thoughtful brand moments. Explore selected work and start a conversation.</p><div class="actions"><a class="pill" href="#products">Explore now</a><a class="btn secondary" href="#about">Discover MISKUN</a></div></div><div class="hero-art">✳️</div></section>
-<section class="section wrap"><h2>What we create</h2><div class="grid"><article class="card"><h3>Brand worlds</h3><p>Identity systems with purpose.</p></article><article class="card"><h3>Digital products</h3><p>Websites and useful experiences.</p></article><article class="card"><h3>Campaigns</h3><p>Stories people remember.</p></article></div></section>
-<section class="section wrap" id="products"><div class="eyebrow">Discover</div><h2>Made to be enjoyed</h2><p class="muted">Explore our selection. Search by name to find what you need.</p><input class="field" id="search" placeholder="Search..."><div class="grid" id="products-grid"></div></section>
-<section class="section wrap" id="bag"><div class="card"><h2>Your bag</h2><div id="cart-items"></div><p class="price">Total: <span id="cart-total">0</span></p><form id="checkout"><h3>Checkout</h3><input class="field" name="name" required placeholder="Your name"><input class="field" name="phone" required placeholder="Phone number"><input class="field" name="address" placeholder="Delivery address"><button class="btn">Place order</button></form></div></section>
-<section class="section wrap" id="about"><h2>About MISKUN CREATIVE</h2><p class="lead">A creative studio for digital experiences, visual stories and thoughtful brand moments. Explore selected work and start a conversation.</p></section>
-<section class="section wrap" id="contact"><div class="card"><h2>Say hello</h2><form id="contact-form"><input class="field" name="name" required placeholder="Your name"><input class="field" name="email" type="email" placeholder="Email"><textarea class="field" name="message" required placeholder="Your message"></textarea><button class="btn">Send message</button></form></div></section>
-</main><footer class="footer"><div class="wrap">© <span id="year"></span> MISKUN CREATIVE · Part of MISKUN</div></footer><div class="toast" id="toast"></div>
+<!doctype html><html lang="am"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MISKUN ሒሳብ መዝገብ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,"Noto Sans Ethiopic",sans-serif;background:#EDECE6;color:#14241A}
+header{background:linear-gradient(135deg,#14241A,#213D27);color:#EDECE6;padding:18px 16px 62px;border-radius:0 0 28px 28px}header b{font-size:1.4rem;letter-spacing:.08em}header span{color:#d8b774}
+main{max-width:520px;margin:-46px auto 0;padding:0 14px 100px}.card{background:#fff;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px #14241a14}
+.big{font-size:2.1rem;font-weight:800;color:#213D27}.three,.quick,.two{display:grid;gap:8px}.three{grid-template-columns:repeat(3,1fr)}.quick{grid-template-columns:repeat(4,1fr);margin-bottom:12px}.two{grid-template-columns:1fr 1fr}
+.mini{background:#EDECE6;border-radius:12px;padding:8px;font-size:.75rem}.mini b{display:block;font-size:.95rem;overflow-wrap:anywhere}
+button{font:inherit;border:0;cursor:pointer;color:inherit}.quick button{background:none;font-size:.75rem}.quick i{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 4px;border-radius:50%;background:#fff;font-style:normal;font-size:1.4rem;box-shadow:0 4px 0 #A0846955}
+.btn{width:100%;padding:13px;border-radius:14px;background:#213D27;color:#fff;font-weight:700}.btn.gold{background:#8A6426}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #EDECE6}.row small{display:block;color:#7a6453}.plus{color:#2c7a3f;font-weight:700}.minus{color:#a3331f;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#fff;box-shadow:0 -4px 16px #0001;padding:6px}nav button{flex:1;max-width:100px;background:none;border-radius:14px;padding:6px;font-size:.72rem}nav button.on{background:#213D27;color:#fff}
+dialog{width:min(440px,94vw);border:0;border-radius:22px;padding:18px;color:#14241A}dialog::backdrop{background:#14241acc}
+label{display:block;font-size:.8rem;color:#8A6426;margin-top:8px}input,select{width:100%;font:inherit;padding:11px;border:1px solid #A0846966;border-radius:12px;background:#fff}#err{color:#a3331f;min-height:1.4em;margin:6px 0}h3{margin:4px 0 8px}
+body{background:radial-gradient(circle at 90% 0,#3b6b42 0,transparent 22rem),linear-gradient(#14241A,#213D27 45%,#14241A) fixed;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;background:none;padding-bottom:58px;position:relative}header b{font-size:1.9rem}.tools{display:flex;gap:8px}.tools select,.tools button{width:auto;border-radius:99px;background:#ffffff1f;color:#EDECE6;border:1px solid #fff4;padding:8px 12px}option{color:#14241A}
+main{position:relative}.card{background:linear-gradient(160deg,#fff,#EDECE6);border:1px solid #fff;box-shadow:0 6px 0 #A0846988,0 18px 30px #0006;border-radius:24px;animation:in .5s both}@keyframes in{from{opacity:0;transform:perspective(700px) rotateX(-25deg) translateY(20px)}}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#8A6426,#b48a45 45%,#6d4d1c);color:#fff;border-color:#e4c88d}.hero .big{color:#fff;font-size:2.5rem;text-shadow:0 3px 0 #0004}.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff3cf,#d6a74f 50%,#6d4d1c);animation:float 5s ease-in-out infinite}.hero:before{width:74px;height:74px;inset-inline-end:-14px;top:-14px}.hero:after{width:34px;height:34px;inset-inline-end:68px;top:26px;animation-delay:-2s}@keyframes float{50%{translate:0 10px}}.hero .mini{position:relative;background:#14241Acc;color:#EDECE6}
+.quick button{color:#EDECE6}.quick i{width:62px;height:62px;border-radius:22px;background:linear-gradient(145deg,#fff,#d9d3c4);box-shadow:0 6px 0 #8A6426,0 12px 16px #0007;font-size:1.7rem}.quick button:active i{transform:translateY(5px);box-shadow:0 1px 0 #8A6426}
+.btn{box-shadow:0 5px 0 #14241A}.btn.gold{box-shadow:0 5px 0 #5c4218}nav{background:#14241Aee;padding:8px}nav button{color:#EDECE6}nav button.on{background:#8A6426}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:125px;text-align:center;font-size:.7rem}.bars div{flex:1}.bars i{display:block;border-radius:8px 8px 3px 3px;background:linear-gradient(#c99d52,#213D27);margin-bottom:3px;box-shadow:3px 0 0 #14241a33}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><div><b>MISKUN</b><br><span id="sub"></span></div><div class="tools"><select id="lang" aria-label="Language"><option value="am">አማ</option><option value="en">EN</option><option value="ar">ع</option></select><button id="voice" aria-label="Listen">🔊</button></div></header>
+<main id="view"></main><nav id="nav"></nav>
+<dialog id="dlg"><form id="f" novalidate></form></dialog>
 <script>
-window.MISKUN_CONFIG = {
-  PROJECT: "creative",
-  API_BASE: "https://miskun-websites.onrender.com",
-  CURRENCY: "ETB",
-  DEMO_PRODUCTS: [{"id": "creative-0", "name": "Brand Identity", "category": "Services", "price": 0, "emoji": "🎨", "description": "A customer favourite from MISKUN CREATIVE."}, {"id": "creative-1", "name": "Web Experience", "category": "Services", "price": 0, "emoji": "💻", "description": "A customer favourite from MISKUN CREATIVE."}, {"id": "creative-2", "name": "Digital Campaign", "category": "Services", "price": 0, "emoji": "🚀", "description": "A customer favourite from MISKUN CREATIVE."}]
-};
-
-</script><script>
-"use strict";
-const cfg = window.MISKUN_CONFIG || { API_BASE: "", PROJECT: "" };
-const API_BASE = (cfg.API_BASE || "").replace(/\/+$/, "");
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = n => `${Number(n || 0).toLocaleString()} ${cfg.CURRENCY || "ETB"}`;
-const cartKey = "miskun_cart_" + (cfg.PROJECT || "site");
-const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
-
-let cart = [];
-try {
-  cart = JSON.parse(localStorage.getItem(cartKey) || "[]");
-  if (!Array.isArray(cart)) cart = [];
-} catch {
-  cart = [];
-}
-
-function isRealMongoId(val) {
-  return typeof val === "string" && OBJECT_ID_RE.test(val.trim());
-}
-
-function saveCart() {
-  localStorage.setItem(cartKey, JSON.stringify(cart));
-  renderCartCount();
-  renderCart();
-}
-
-function renderCartCount() {
-  const el = $("#cart-count");
-  if (el) el.textContent = cart.reduce((n, x) => n + (Number(x.qty) || 0), 0);
-}
-
-function toast(t) {
-  const e = $("#toast");
-  if (e) {
-    e.textContent = t;
-    e.classList.add("show");
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => e.classList.remove("show"), 2600);
-  }
-}
-
-async function api(path, opts = {}) {
-  if (!API_BASE) throw new Error("API URL is not configured");
-  const mergedHeaders = { "Content-Type": "application/json", ...(opts.headers || {}) };
-  const r = await fetch(API_BASE + path, {
-    ...opts,
-    headers: mergedHeaders
-  });
-  let d = {};
-  try { d = await r.json(); } catch {}
-  if (!r.ok || d.success === false) throw new Error(d.message || `Request failed (${r.status})`);
-  return d;
-}
-
-function addItem(item) {
-  const mongoId = item && item._id && isRealMongoId(String(item._id)) ? String(item._id).trim() : "";
-  const rawId = String(item._id || item.id || item.name);
-  const isDemo = !mongoId && (Boolean(item.isDemo) || (Array.isArray(cfg.DEMO_PRODUCTS) && cfg.DEMO_PRODUCTS.some(d => String(d.id) === rawId || d.name === item.name)));
-  const id = mongoId || rawId;
-  const existing = cart.find(i => i.id === id);
-  if (existing) existing.qty = Number(existing.qty || 1) + 1;
-  else cart.push({ id, productId: mongoId || null, isDemo, name: item.name, price: Number(item.price) || 0, qty: 1 });
-  saveCart();
-  toast("Added to your bag");
-}
-
-function updateQty(id, delta) {
-  const existing = cart.find(i => i.id === id);
-  if (!existing) return;
-  existing.qty = Number(existing.qty || 1) + delta;
-  if (existing.qty <= 0) cart = cart.filter(i => i.id !== id);
-  saveCart();
-}
-
-function removeItem(id) {
-  cart = cart.filter(i => i.id !== id);
-  saveCart();
-}
-
-function productsFallback() {
-  return (cfg.DEMO_PRODUCTS || []).map(p => ({ ...p, isDemo: true }));
-}
-
-async function loadProducts() {
-  let list = productsFallback();
-  if (API_BASE && cfg.PROJECT) {
-    try {
-      const d = await api(`/api/${cfg.PROJECT}/products`);
-      if (Array.isArray(d.products) && d.products.length) {
-        list = d.products.map(p => ({ ...p, isDemo: false }));
-      }
-    } catch (e) {
-      toast("Showing preview items — API unreachable");
-    }
-  }
-  return list;
-}
-
-function renderProducts(items) {
-  const host = $("#products-grid") || $("#products");
-  if (!host) return;
-  if (!items.length) {
-    host.innerHTML = `<p class="muted">No matching items found.</p>`;
-    return;
-  }
-  host.innerHTML = items.map((p, i) => `
-    <article class="card">
-      <div class="item-art">${esc(p.emoji || "✦")}</div>
-      <div class="muted">${esc(p.category || "Featured")}</div>
-      <h3>${esc(p.name)}</h3>
-      <p class="muted">${esc(p.description || "Made with care, ready for you.")}</p>
-      <div class="price">${money(p.price)}</div>
-      <button class="btn" type="button" data-add="${i}">Add to bag</button>
-    </article>
-  `).join("");
-  host.querySelectorAll("[data-add]").forEach(b => {
-    b.onclick = () => addItem(items[Number(b.dataset.add)]);
-  });
-}
-
-function renderCart() {
-  const el = $("#cart-items");
-  if (el) {
-    if (!cart.length) {
-      el.innerHTML = "<p>Your bag is empty.</p>";
-    } else {
-      el.innerHTML = cart.map(x => `
-        <div class="cart-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;">
-          <span>${esc(x.name)} × ${Number(x.qty)} <b>${money(Number(x.price) * Number(x.qty))}</b></span>
-          <span style="display:flex;gap:4px;">
-            <button type="button" class="btn" style="padding:4px 8px;" data-dec="${esc(x.id)}">−</button>
-            <button type="button" class="btn" style="padding:4px 8px;" data-inc="${esc(x.id)}">+</button>
-            <button type="button" class="btn" style="padding:4px 8px;" data-rem="${esc(x.id)}">×</button>
-          </span>
-        </div>
-      `).join("");
-      el.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => updateQty(b.dataset.dec, -1));
-      el.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => updateQty(b.dataset.inc, 1));
-      el.querySelectorAll("[data-rem]").forEach(b => b.onclick = () => removeItem(b.dataset.rem));
-    }
-  }
-  const total = $("#cart-total");
-  if (total) total.textContent = money(cart.reduce((s, x) => s + Number(x.price) * Number(x.qty), 0));
-}
-
-function makeIdempotencyKey() {
-  if (window.crypto && typeof window.crypto.randomUUID === "function") {
-    return "ord-" + window.crypto.randomUUID();
-  }
-  return "ord-" + Date.now() + "-" + Math.random().toString(36).slice(2, 12);
-}
-
-function setupCheckout() {
-  const f = $("#checkout");
-  if (!f) return;
-  let submitting = false;
-  const pendingStorageKey = "miskun_pending_order_" + (cfg.PROJECT || "site");
-  let pendingKey = localStorage.getItem(pendingStorageKey) || "";
-  const btn = f.querySelector("button[type=submit], button:not([type=button])");
-  const defaultBtnText = btn ? btn.textContent : "Place order";
-
-  f.onsubmit = async e => {
-    e.preventDefault();
-    if (submitting) return;
-    if (!cart.length) return toast("Your bag is empty");
-
-    const hasDemoOnly = cart.some(x => x.isDemo && !isRealMongoId(x.productId || x.id));
-    if (hasDemoOnly) {
-      return toast("Preview/demo items cannot place live orders. Please connect to the catalog.");
-    }
-
-    submitting = true;
-    if (!pendingKey) {
-      pendingKey = makeIdempotencyKey();
-      localStorage.setItem(pendingStorageKey, pendingKey);
-    }
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "Placing order...";
-    }
-
-    const fd = new FormData(f);
-    const payload = {
-      idempotencyKey: pendingKey,
-      customerName: String(fd.get("name") || "").trim(),
-      phone: String(fd.get("phone") || "").trim(),
-      address: String(fd.get("address") || "").trim(),
-      items: cart.map(x => ({
-        productId: isRealMongoId(x.productId) ? x.productId : (isRealMongoId(x.id) ? x.id : null),
-        isDemo: Boolean(x.isDemo),
-        name: x.name,
-        price: Number(x.price) || 0,
-        quantity: Number(x.qty) || 1
-      }))
-    };
-    try {
-      const d = await api(`/api/${cfg.PROJECT}/orders`, {
-        method: "POST",
-        headers: { "Idempotency-Key": pendingKey },
-        body: JSON.stringify(payload)
-      });
-      toast("Order received: " + d.orderId);
-      cart = [];
-      pendingKey = "";
-      localStorage.removeItem(pendingStorageKey);
-      saveCart();
-      f.reset();
-    } catch (err) {
-      toast(err.message || "Could not submit order");
-    } finally {
-      submitting = false;
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = defaultBtnText;
-      }
-    }
-  };
-}
-
-function setupContact() {
-  const f = $("#contact-form");
-  if (!f) return;
-  f.onsubmit = async e => {
-    e.preventDefault();
-    const fd = new FormData(f);
-    try {
-      await api(`/api/${cfg.PROJECT}/messages`, {
-        method: "POST",
-        body: JSON.stringify({
-          name: String(fd.get("name") || "").trim(),
-          email: String(fd.get("email") || "").trim(),
-          message: String(fd.get("message") || "").trim()
-        })
-      });
-      toast("Message sent");
-      f.reset();
-    } catch (err) {
-      toast(err.message || "Could not send message");
-    }
-  };
-}
-
-document.addEventListener("DOMContentLoaded", async () => {
-  renderCartCount();
-  renderCart();
-  setupCheckout();
-  setupContact();
-  const items = await loadProducts();
-  renderProducts(items);
-  const search = $("#search");
-  if (search) {
-    search.oninput = () => {
-      const q = search.value.trim().toLowerCase();
-      renderProducts(items.filter(x =>
-        String(x.name || "").toLowerCase().includes(q) ||
-        String(x.category || "").toLowerCase().includes(q) ||
-        String(x.description || "").toLowerCase().includes(q)
-      ));
-    };
-  }
-});
-
-</script><script>document.getElementById('year').textContent=new Date().getFullYear();</script>
-<script>
-
-
-
+const KEY="miskun_ledger",ACC=["ካዝና","CBE","አዋሽ ባንክ","ቴሌብር"],$=i=>document.getElementById(i);
+const D={"ሒሳብ መዝገብ": ["Cashbook", "دفتر الحسابات"], "ሽያጭ": ["Sale", "بيع"], "ዕቃ ማስገቢያ": ["Stock in", "إدخال بضاعة"], "ገቢ": ["Cash in", "قبض"], "ወጪ": ["Cash out", "صرف"], "ማስተላለፍ": ["Transfer", "تحويل"], "ዱቤ መቀበል": ["Receive debt", "تحصيل دين"], "ለአቅራቢ መክፈል": ["Pay supplier", "دفع للمورد"], "ካዝና": ["Cash box", "الصندوق"], "CBE": ["CBE", "CBE"], "አዋሽ ባንክ": ["Awash Bank", "بنك أواش"], "ቴሌብር": ["Telebirr", "تيليبير"], "በዱቤ": ["On credit", "آجل"], "ገና ምንም አልተመዘገበም።": ["Nothing recorded yet.", "لا توجد سجلات بعد."], "ዕቃ የለም።": ["No items yet.", "لا توجد بضاعة."], "ቀሪ ዕዳ": ["Balance due", "دين متبق"], "ቅድሚያ ክፍያ": ["Paid in advance", "دفعة مقدمة"], "ዋጋ": ["Value", "القيمة"], "ቀሪ": ["left", "متبق"], "ጠቅላላ ካፒታል": ["Net capital", "صافي رأس المال"], "የዛሬ ሽያጭ": ["Sales today", "مبيعات اليوم"], "የዛሬ ትርፍ": ["Profit today", "ربح اليوم"], "ጥሬ ገንዘብ": ["Money", "النقد"], "ባንክና ካዝና": ["Banks and cash", "البنوك والصندوق"], "የቅርብ ጊዜ": ["Recent", "الأخيرة"], "ክምችት": ["Stock", "المخزون"], "ደንበኞች ያለባቸው": ["Customers owe", "ديون الزبائن"], "እርስዎ ያለብዎት": ["You owe", "ديونك"], "ሪፖርት": ["Report", "التقرير"], "የዕቃ ዋጋ": ["Cost of goods", "تكلفة البضاعة"], "ትርፍ": ["Profit", "الربح"], "CSV አውርድ": ["Download CSV", "تنزيل CSV"], "ዝርዝር": ["Details", "التفاصيل"], "ዋና": ["Home", "الرئيسية"], "ዕቃ": ["Item", "صنف"], "ዱቤ": ["Debts", "الديون"], "የደንበኛ ስም": ["Customer name", "اسم الزبون"], "ብዛት": ["Quantity", "الكمية"], "የአንዱ መሸጫ ዋጋ": ["Selling price each", "سعر البيع للوحدة"], "ክፍያ": ["Payment", "الدفع"], "የዕቃ ስም": ["Item name", "اسم الصنف"], "የአንዱ መግዣ ዋጋ": ["Buying price each", "سعر الشراء للوحدة"], "አቅራቢ": ["Supplier", "المورد"], "የአቅራቢ ስም": ["Supplier name", "اسم المورد"], "ወደ የት": ["Into", "إلى"], "ከየት": ["From", "من"], "ከ": ["From", "من"], "ወደ": ["To", "إلى"], "መጠን": ["Amount", "المبلغ"], "ምክንያት": ["Reason", "السبب"], "ቀን": ["Date", "التاريخ"], "ተወው": ["Cancel", "إلغاء"], "መዝግብ": ["Save", "حفظ"], "ሁሉንም በትክክል ይሙሉ": ["Fill in every field correctly", "املأ كل الحقول بشكل صحيح"], "ሁለት የተለያዩ ቦታዎች ይምረጡ": ["Choose two different accounts", "اختر حسابين مختلفين"], "በቂ ክምችት የለም": ["Not enough stock", "المخزون غير كاف"], "ይህ ምዝገባ ይሰረዝ?": ["Delete this record?", "حذف هذا السجل؟"], "መጀመሪያ ከዚህ ክምችት የተሸጠውን ይሰርዙ": ["First delete the sales from this stock", "احذف مبيعات هذا المخزون أولا"], "ማስቀመጥ አልተቻለም": ["Could not save", "تعذر الحفظ"], "የተቀመጠው መረጃ ሊነበብ አልቻለም፤ አዲስ ምዝገባ አይቀመጥም።": ["Saved data could not be read; new records will not be saved.", "تعذرت قراءة البيانات؛ لن تحفظ السجلات الجديدة."], "አይነት": ["Type", "النوع"], "ሰው": ["Person", "الشخص"], "ሂሳብ": ["Account", "الحساب"], "ማስታወሻ": ["Note", "ملاحظة"], "ተመዝግቧል": ["Saved", "تم الحفظ"], "ባለፉት 7 ቀናት ሽያጭ": ["Sales, last 7 days", "مبيعات آخر ٧ أيام"]};let lang="am";try{lang=localStorage.getItem("miskun_lang")||"am"}catch{}const L=s=>lang=="am"?s:D[s]?.[lang=="en"?0:1]??s;
+let T=[],canSave=true;try{T=JSON.parse(localStorage.getItem(KEY)||"[]")}catch{canSave=false}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),m=n=>Number(n||0).toLocaleString("en",{maximumFractionDigits:2});
+const day=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function calc(list){const s={acc:{},item:{},cust:{},sup:{},ok:true};ACC.forEach(a=>s.acc[a]=0);
+const add=(o,k,v)=>o[k]=(o[k]||0)+v;
+for(const x of list){const v=x.qty?x.qty*x.price:x.amt;
+if(x.t=="in")add(s.acc,x.acc,v);
+if(x.t=="out")add(s.acc,x.acc,-v);
+if(x.t=="move"){add(s.acc,x.acc,-v);add(s.acc,x.to,v)}
+if(x.t=="stock"){const i=s.item[x.item]||={q:0,val:0};i.q+=x.qty;i.val+=v;x.acc?add(s.acc,x.acc,-v):add(s.sup,x.party,v)}
+if(x.t=="sale"){const i=s.item[x.item]||={q:0,val:0},c=i.q?i.val/i.q:0;x.cost=c*x.qty;i.q-=x.qty;i.val-=x.cost;if(i.q<0)s.ok=false;x.acc?add(s.acc,x.acc,v):add(s.cust,x.party,v)}
+if(x.t=="recv"){add(s.acc,x.acc,v);add(s.cust,x.party,-v)}
+if(x.t=="pay"){add(s.acc,x.acc,-v);add(s.sup,x.party,-v)}}
+return s}
+const sum=o=>Object.values(o).reduce((a,b)=>a+(b.val??b),0);
+const N={sale:"ሽያጭ",stock:"ዕቃ ማስገቢያ",in:"ገቢ",out:"ወጪ",move:"ማስተላለፍ",recv:"ዱቤ መቀበል",pay:"ለአቅራቢ መክፈል"};
+const row=(a,b,c,k="")=>`<div class="row"><div>${a}<small>${b}</small></div><div class="${k}">${c}</div></div>`;
+const history=l=>l.slice().reverse().map(x=>row(L(N[x.t])+(x.item?" · "+esc(x.item):""),[x.d,esc(x.party),esc(L(x.acc||(x.t=="sale"||x.t=="stock"?"በዱቤ":""))),x.to&&"→ "+esc(L(x.to)),esc(x.note)].filter(Boolean).join(" · "),m(x.qty?x.qty*x.price:x.amt)+` <button onclick="del(${x.id})" aria-label="Delete">🗑</button>`,["in","sale","recv"].includes(x.t)?"plus":"minus")).join("")||`<p>${L("ገና ምንም አልተመዘገበም።")}</p>`;
+const mini=(a,b)=>`<div class="mini">${L(a)}<b>${m(b)}</b></div>`,card=(h,b,v)=>`<div class="card"><h3>${L(h)}${v==null?"":" · "+m(v)}</h3>${b}</div>`,btn=(t,l,c="")=>`<button class="btn ${c}" onclick="openForm('${t}')">${L(l)}</button>`;
+function totals(l){let sales=0,cost=0,exp=0;for(const x of l){if(x.t=="sale"){sales+=x.qty*x.price;cost+=x.cost}if(x.t=="out")exp+=x.amt}return{sales,cost,exp,profit:sales-cost-exp}}
+let tab="home",month=day().slice(0,7);
+function render(){const s=calc(T),cash=sum(s.acc),owe=sum(s.cust),sup=sum(s.sup),stock=sum(s.item),td=totals(T.filter(x=>x.d==day()));
+const people=(o,t,l)=>Object.entries(o).filter(e=>e[1]).map(([n,v])=>row(esc(n),L(v>0?"ቀሪ ዕዳ":"ቅድሚያ ክፍያ"),m(v))).join("")+btn(t,l,"gold");
+const V={home:()=>`<div class="card hero">${L("ጠቅላላ ካፒታል")}<div class="big">${m(cash+owe+stock-sup)}</div><div class="three">${mini("የዛሬ ሽያጭ",td.sales)}${mini("የዛሬ ትርፍ",td.profit)}${mini("ጥሬ ገንዘብ",cash)}</div></div>
+<div class="quick">${[["sale","🛒"],["stock","📦"],["in","⬇️"],["out","⬆️"]].map(([t,i])=>`<button onclick="openForm('${t}')"><i>${i}</i>${L(N[t])}</button>`).join("")}</div>
+${chart()}${card("ባንክና ካዝና",Object.entries(s.acc).map(([a,v])=>row(L(a),"",`<b>${m(v)}</b>`)).join("")+btn("move",N.move))}${card("የቅርብ ጊዜ",history(T.slice(-6)))}`,
+stock:()=>card("ክምችት",Object.entries(s.item).map(([n,i])=>row(esc(n),L("ዋጋ")+" "+m(i.val),i.q+" "+L("ቀሪ"))).join("")||`<p>${L("ዕቃ የለም።")}</p>`,stock)+`<div class="two">${btn("stock",N.stock)}${btn("sale",N.sale,"gold")}</div>`,
+dues:()=>card("ደንበኞች ያለባቸው",people(s.cust,"recv",N.recv),owe)+card("እርስዎ ያለብዎት",people(s.sup,"pay",N.pay),sup),
+report:()=>{const l=T.filter(x=>x.d.startsWith(month)),r=totals(l);return card("ሪፖርት",`<input type="month" value="${month}" onchange="month=this.value;render()"><div class="two" style="margin:10px 0">${mini("ሽያጭ",r.sales)}${mini("የዕቃ ዋጋ",r.cost)}${mini("ወጪ",r.exp)}${mini("ትርፍ",r.profit)}</div><button class="btn" onclick="csv()">${L("CSV አውርድ")}</button>`)+card("ዝርዝር",history(l))}};
+$("view").innerHTML=(canSave?"":'<div class="card minus">'+L("የተቀመጠው መረጃ ሊነበብ አልቻለም፤ አዲስ ምዝገባ አይቀመጥም።")+'</div>')+V[tab]();
+$("nav").innerHTML=[["home","🏠 ዋና"],["stock","📦 ዕቃ"],["dues","📒 ዱቤ"],["report","📊 ሪፖርት"]].map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render();scrollTo(0,0)">${l.split(" ")[0]} ${L(l.slice(l.indexOf(" ")+1))}</button>`).join("");$("sub").textContent=L("ሒሳብ መዝገብ");document.documentElement.lang=lang;document.body.dir=lang=="ar"?"rtl":"ltr";$("lang").value=lang}
+function save(l){if(!canSave)return false;try{localStorage.setItem(KEY,JSON.stringify(l))}catch{alert(L("ማስቀመጥ አልተቻለም"));return false}T=l;render();return true}
+const F={sale:["party:የደንበኛ ስም","item:ዕቃ","qty:ብዛት","price:የአንዱ መሸጫ ዋጋ","acc?:ክፍያ"],stock:["item:የዕቃ ስም","qty:ብዛት","price:የአንዱ መግዣ ዋጋ","party:አቅራቢ","acc?:ክፍያ"],in:["acc:ወደ የት","amt:መጠን","note:ምክንያት"],out:["acc:ከየት","amt:መጠን","note:ምክንያት"],move:["acc:ከ","to:ወደ","amt:መጠን"],recv:["party:የደንበኛ ስም","acc:ወደ የት","amt:መጠን"],pay:["party:የአቅራቢ ስም","acc:ከየት","amt:መጠን"]};
+function openForm(t){const s=calc(T),names={item:Object.keys(s.item),party:Object.keys(t=="stock"||t=="pay"?s.sup:s.cust)};
+$("f").innerHTML=`<h3>${L(N[t])}</h3>`+F[t].map(d=>{let[k,l]=d.split(":");const credit=k.endsWith("?");k=k.replace("?","");
+const el=k=="acc"||k=="to"?`<select name="${k}">${credit?'<option value="">${L("በዱቤ")}</option>':""}${ACC.map((a,i)=>`<option value="${a}" ${k=="to"&&i==1?"selected":""}>${L(a)}</option>`).join("")}</select>`:["qty","price","amt"].includes(k)?`<input name="${k}" type="number" inputmode="decimal" min="0" step="any">`:`<input name="${k}" list="l-${k}"><datalist id="l-${k}">${(names[k]||[]).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
+return`<label>${L(l)}</label>${el}`}).join("")+`<label>${L("ቀን")}</label><input name="d" type="date" value="${day()}"><div id="err"></div><div class="two"><button class="btn gold" type="button" onclick="$('dlg').close()">${L("ተወው")}</button><button class="btn">${L("መዝግብ")}</button></div>`;
+$("f").onsubmit=e=>{e.preventDefault();const x={t,id:Date.now()};for(const[k,v]of new FormData(e.target))x[k]=["qty","price","amt"].includes(k)?Number(v):v.trim();
+const bad=F[t].some(d=>{const k=d.split(/[?:]/)[0];if(["qty","price","amt"].includes(k))return!(x[k]>0);if(k=="party"&&(t=="sale"||t=="stock")&&x.acc)return false;return!["acc","note"].includes(k)&&!x[k]});
+if(bad||!x.d)return $("err").textContent=L("ሁሉንም በትክክል ይሙሉ");if(t=="move"&&x.acc==x.to)return $("err").textContent=L("ሁለት የተለያዩ ቦታዎች ይምረጡ");
+const l=[...T,x];if(!calc(l).ok)return $("err").textContent=L("በቂ ክምችት የለም");if(save(l)){$("dlg").close();chime();say(L("ተመዝግቧል"),true)}};$("dlg").showModal()}
+function del(id){if(!confirm(L("ይህ ምዝገባ ይሰረዝ?")))return;const l=T.filter(x=>x.id!=id);if(!calc(l).ok)return alert(L("መጀመሪያ ከዚህ ክምችት የተሸጠውን ይሰርዙ"));save(l)}
+function csv(){const q=v=>'"'+String(v??"").replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',rows=[["ቀን","አይነት","ዕቃ","ሰው","ሂሳብ","ብዛት","ዋጋ","መጠን","ማስታወሻ"].map(L),...T.filter(x=>x.d.startsWith(month)).map(x=>[x.d,L(N[x.t]),x.item,x.party,L(x.acc),x.qty,x.price,x.qty?x.qty*x.price:x.amt,x.note])];
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="miskun-"+month+".csv";a.click()}
+function chart(){const d=[...Array(7)].map((_,i)=>new Date(Date.parse(day())-(6-i)*864e5).toISOString().slice(0,10)),v=d.map(k=>totals(T.filter(x=>x.d==k&&x.t=="sale")).sales),mx=Math.max(...v,1);return card("ባለፉት 7 ቀናት ሽያጭ",`<div class="bars" dir="ltr">${v.map((n,i)=>`<div title="${m(n)}"><i style="height:${6+n/mx*90}px"></i>${d[i].slice(8)}</div>`).join("")}</div>`)}
+function say(text,quiet){const sy=window.speechSynthesis,code={am:"am",en:"en",ar:"ar"}[lang];if(!sy)return quiet||alert("Sound is not supported in this browser");const vs=sy.getVoices(),v=vs.find(v=>v.lang.toLowerCase().startsWith(code));if(vs.length&&!v)return quiet||alert(lang=="am"?"ይህ ስልክ የአማርኛ ድምፅ የለውም። EN ወይም ع ይምረጡ።":"This phone has no voice for this language.");sy.cancel();const u=new SpeechSynthesisUtterance(text);u.lang={am:"am-ET",en:"en-US",ar:"ar-SA"}[lang];if(v)u.voice=v;sy.speak(u)}
+function chime(){try{const a=new AudioContext();[660,880,1320].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.09;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.25)});setTimeout(()=>a.close(),900)}catch{}}
+$("voice").onclick=()=>{const s=calc(T),td=totals(T.filter(x=>x.d==day()));say(`${L("ጠቅላላ ካፒታል")} ${Math.round(sum(s.acc)+sum(s.cust)+sum(s.item)-sum(s.sup))}. ${L("የዛሬ ሽያጭ")} ${Math.round(td.sales)}. ${L("የዛሬ ትርፍ")} ${Math.round(td.profit)}.`)};
+$("lang").onchange=e=>{lang=e.target.value;try{localStorage.setItem("miskun_lang",lang)}catch{}render()};window.speechSynthesis?.getVoices();
+render();
 </script></body></html>
